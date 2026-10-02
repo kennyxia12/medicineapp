@@ -1,34 +1,36 @@
-import { useState } from "react";
-import { Button, StyleSheet, TextInput, View } from "react-native";
+import { router, useFocusEffect } from "expo-router";
+import { useCallback, useState } from "react";
+import { Button, StyleSheet, View } from "react-native";
 
-// Use your computer's LAN IP on a physical device, or http://10.0.2.2:3000 on the Android emulator.
-const API_URL = "http://localhost:3000";
+import DisplayCard from "@/components/display-card";
+import SavedMedicines from "@/components/saved-medicines";
+import { loadSaved } from "@/lib/saved-medicines";
 
 export default function Index() {
-  const [query, setQuery] = useState("");
+  const [saved, setSaved] = useState<Set<string>>(new Set());
+  const [selected, setSelected] = useState<string | null>(null);
 
-  const handleSubmit = async () => {
-    try {
-      const res = await fetch(
-        `${API_URL}/medicines/search?q=${encodeURIComponent(query)}`
-      );
-      const data = await res.json();
-      console.log(data);
-    } catch (err) {
-      console.error(err);
-    }
+  const reload = useCallback(() => {
+    loadSaved().then(setSaved).catch(console.error);
+  }, []);
+
+  // Reload whenever this screen regains focus so additions from the add page show up.
+  useFocusEffect(reload);
+
+  // The card may have deleted the medicine, so re-read storage after it closes.
+  const handleClose = () => {
+    setSelected(null);
+    reload();
   };
 
   return (
     <View style={styles.container}>
-      <TextInput
-        style={styles.input}
-        value={query}
-        onChangeText={setQuery}
-        placeholder="Search medicine"
-        onSubmitEditing={handleSubmit}
+      <SavedMedicines names={saved} onSelect={setSelected} />
+      <Button
+        title="Add Medicine"
+        onPress={() => router.push("/add-medicine")}
       />
-      <Button title="Submit" onPress={handleSubmit} />
+      <DisplayCard name={selected} onClose={handleClose} />
     </View>
   );
 }
@@ -40,12 +42,5 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     padding: 16,
     gap: 12,
-  },
-  input: {
-    width: "100%",
-    borderWidth: 1,
-    borderColor: "#ccc",
-    borderRadius: 6,
-    padding: 10,
   },
 });

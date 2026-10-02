@@ -25,6 +25,7 @@ physical device, or `http://10.0.2.2:3000` from the Android emulator.
 | Method | Path                     | Description                                                    |
 | ------ | ------------------------ | -------------------------------------------------------------- |
 | GET    | `/medicines/search?q=..` | Medicines whose name contains `q` (case-insensitive), max 20. |
+| POST   | `/interactions/check`    | Neo4j `INTERACTS_WITH` edges between `drug` and each of `drugs`. |
 
 ## Layout
 
