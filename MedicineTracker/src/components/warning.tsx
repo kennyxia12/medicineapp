@@ -1,16 +1,7 @@
 import { Button, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 
-// Matches the Interaction type returned by POST /interactions/check in the backend.
-export type Interaction = {
-  drug: string;
-  interactsWith: string;
-  severity: string | null;
-  mechanism: string | null;
-  clinicalEffect: string | null;
-  saferAlternative: string | null;
-  clinicalManagement: string | null;
-  reference: string | null;
-};
+import InteractionDetails from "@/components/interaction-details";
+import type { Interaction } from "@/lib/interactions";
 
 type Props = {
   name: string | null;
@@ -19,13 +10,24 @@ type Props = {
   onCancel: () => void;
 };
 
+const RED = "#d32f2f";
+const AMBER = "#f9a825";
+
 // Overlay card shown over the whole screen while `name` is set.
+// `listed` results conflict with a saved medicine; the rest are foods or
+// supplements that interact with the new medicine and get a lighter warning.
 export default function Warning({
   name,
   interactions,
   onAddAnyway,
   onCancel,
 }: Props) {
+  const conflicts = interactions.filter((r) => r.listed);
+  const foods = interactions.filter(
+    (r) => !r.listed && r.foodOrSupplement.length > 0
+  );
+  const hasConflicts = conflicts.length > 0;
+
   return (
     <Modal
       visible={name !== null}
@@ -34,34 +36,45 @@ export default function Warning({
       onRequestClose={onCancel}
     >
       <View style={styles.backdrop}>
-        <View style={styles.card}>
+        <View
+          style={[styles.card, { borderTopColor: hasConflicts ? RED : AMBER }]}
+        >
           <ScrollView contentContainerStyle={styles.content}>
-            {interactions.map((r, i) => (
+            {conflicts.map((r, i) => (
               <View key={i} style={styles.interaction}>
                 <Text style={styles.name}>{name}</Text>
                 <Text style={styles.center}>
                   conflicts with a medicine you are already taking
                 </Text>
                 <Text style={styles.name}>{r.interactsWith}</Text>
-                <Text style={styles.severity}>Severity: {r.severity}</Text>
-                {r.clinicalEffect && (
-                  <Text>
-                    <Text style={styles.label}>Clinical effect: </Text>
-                    {r.clinicalEffect}
-                  </Text>
-                )}
-                {r.saferAlternative && (
-                  <Text>
-                    <Text style={styles.label}>Safer alternative: </Text>
-                    {r.saferAlternative}
-                  </Text>
-                )}
+                <Text style={[styles.severity, { color: RED }]}>
+                  Severity: {r.severity}
+                </Text>
+                <InteractionDetails r={r} />
               </View>
             ))}
+            {foods.length > 0 && (
+              <View style={styles.foodSection}>
+                <Text style={styles.foodTitle}>Be careful</Text>
+                <Text style={styles.center}>
+                  {name} can interact with these foods or supplements. Take
+                  care when having them while on this medicine.
+                </Text>
+                {foods.map((r, i) => (
+                  <View key={i} style={styles.interaction}>
+                    <Text style={styles.foodName}>
+                      {r.interactsWith} ({r.foodOrSupplement.join(", ")})
+                    </Text>
+                    <Text style={styles.severity}>Severity: {r.severity}</Text>
+                    <InteractionDetails r={r} />
+                  </View>
+                ))}
+              </View>
+            )}
           </ScrollView>
           <Button
-            title="Add Anyway"
-            color="#d32f2f"
+            title={hasConflicts ? "Add Anyway" : "Add"}
+            color={hasConflicts ? RED : undefined}
             onPress={() => name && onAddAnyway(name)}
           />
           <Button title="Cancel" onPress={onCancel} />
@@ -88,7 +101,6 @@ const styles = StyleSheet.create({
     borderRadius: 10,
     backgroundColor: "#fff",
     borderTopWidth: 6,
-    borderTopColor: "#d32f2f",
   },
   content: {
     gap: 20,
@@ -106,10 +118,23 @@ const styles = StyleSheet.create({
   },
   severity: {
     fontWeight: "600",
-    color: "#d32f2f",
     textAlign: "center",
   },
-  label: {
+  foodSection: {
+    gap: 12,
+    padding: 12,
+    borderRadius: 8,
+    backgroundColor: "#fff8e1",
+    borderLeftWidth: 4,
+    borderLeftColor: AMBER,
+  },
+  foodTitle: {
+    fontSize: 16,
     fontWeight: "600",
+    textAlign: "center",
+  },
+  foodName: {
+    fontWeight: "600",
+    textAlign: "center",
   },
 });

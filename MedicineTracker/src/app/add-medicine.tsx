@@ -9,11 +9,10 @@ import {
 } from "react-native";
 
 import AddCard from "@/components/add-card";
-import Warning, { type Interaction } from "@/components/warning";
+import Warning from "@/components/warning";
+import { API_URL } from "@/lib/api";
+import type { Interaction } from "@/lib/interactions";
 import { loadSaved, writeSaved } from "@/lib/saved-medicines";
-
-// Use your computer's LAN IP on a physical device, or http://10.0.2.2:3000 on the Android emulator.
-const API_URL = "http://localhost:3000";
 
 export default function AddMedicine() {
   const [query, setQuery] = useState("");
@@ -35,8 +34,9 @@ export default function AddMedicine() {
     router.back();
   };
 
-  // Check the new medicine against everything already saved. If anything
-  // conflicts, show the warning instead of saving; a failed check still saves.
+  // Check the new medicine against everything already saved (and against foods
+  // and supplements). If anything comes back, show the warning instead of
+  // saving; a failed check still saves.
   const addSaved = async (name: string) => {
     try {
       const saved = await loadSaved();
