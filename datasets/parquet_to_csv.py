@@ -1,9 +1,4 @@
 """Convert parquet files to CSV.
-
-Usage:
-    python parquet_to_csv.py                  # convert every .parquet in this folder
-    python parquet_to_csv.py input.parquet    # convert a specific file
-    python parquet_to_csv.py input.parquet -o output.csv
 """
 
 import argparse

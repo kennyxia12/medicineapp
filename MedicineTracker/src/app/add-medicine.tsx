@@ -36,7 +36,7 @@ export default function AddMedicine() {
   };
 
   // Check the new medicine against everything already saved. If anything
-  // conflicts, show the warning instead of saving; a failed check still saves.
+  // conflicts, show the warning instead of saving, a failed check still saves.
   const addSaved = async (name: string) => {
     try {
       const saved = await loadSaved();

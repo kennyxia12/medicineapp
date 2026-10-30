@@ -3,9 +3,6 @@
 Graph shape:
     (:Drug {name})-[:INTERACTS_WITH {severity, ...}]->(:Drug {name})
 
-Drug nodes are matched case-insensitively (on a lowercase `key`), so
-"Alpha-Blockers" and "Alpha-blockers" become one node. Safe to re-run:
-nodes and edges are MERGEd, not duplicated.
 """
 
 import json
