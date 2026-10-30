@@ -30,6 +30,7 @@ export default function Index() {
         title="Add Medicine"
         onPress={() => router.push("/add-medicine")}
       />
+      <Button title="My Conflicts" onPress={() => router.push("/conflicts")} />
       <DisplayCard name={selected} onClose={handleClose} />
     </View>
   );
