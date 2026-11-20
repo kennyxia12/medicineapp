@@ -1,14 +1,16 @@
 import { Pressable, StyleSheet, Text, View } from "react-native";
 
+import type { SavedMedicines } from "@/lib/saved-medicines";
+
 type Props = {
-  names: Set<string>;
+  medicines: SavedMedicines;
   onSelect: (name: string) => void;
 };
 
-export default function SavedMedicines({ names, onSelect }: Props) {
+export default function SavedMedicinesList({ medicines, onSelect }: Props) {
   return (
     <View style={styles.container}>
-      {[...names].map((name) => (
+      {Object.keys(medicines).map((name) => (
         <Pressable key={name} onPress={() => onSelect(name)}>
           <Text>{name}</Text>
         </Pressable>

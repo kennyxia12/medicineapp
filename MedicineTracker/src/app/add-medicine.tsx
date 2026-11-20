@@ -1,4 +1,4 @@
-import { router } from "expo-router";
+import { useRouter } from "expo-router";
 import { useState } from "react";
 import {
   Button,
@@ -12,9 +12,15 @@ import AddCard from "@/components/add-card";
 import Warning from "@/components/warning";
 import { API_URL } from "@/lib/api";
 import type { Interaction } from "@/lib/interactions";
-import { loadSaved, writeSaved } from "@/lib/saved-medicines";
+import {
+  isSaved,
+  loadSaved,
+  newMedicine,
+  writeSaved,
+} from "@/lib/saved-medicines";
 
 export default function AddMedicine() {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [names, setNames] = useState<string[]>([]);
   const [selected, setSelected] = useState<string | null>(null);
@@ -25,7 +31,9 @@ export default function AddMedicine() {
   const saveAndGoBack = async (name: string) => {
     try {
       const saved = await loadSaved();
-      if (!saved.has(name)) await writeSaved(saved.add(name));
+      if (!isSaved(saved, name)) {
+        await writeSaved({ ...saved, [name]: newMedicine() });
+      }
     } catch (err) {
       console.error(err);
     }
@@ -40,11 +48,11 @@ export default function AddMedicine() {
   const addSaved = async (name: string) => {
     try {
       const saved = await loadSaved();
-      if (!saved.has(name)) {
+      if (!isSaved(saved, name)) {
         const res = await fetch(`${API_URL}/interactions/check`, {
           method: "POST",
           headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ drug: name, drugs: [...saved] }),
+          body: JSON.stringify({ drug: name, drugs: Object.keys(saved) }),
         });
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {

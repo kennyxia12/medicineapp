@@ -14,7 +14,7 @@ export default function DisplayCard({ name, onClose }: Props) {
     if (name === null) return;
     try {
       const saved = await loadSaved();
-      saved.delete(name);
+      delete saved[name];
       await writeSaved(saved);
     } catch (err) {
       console.error(err);

@@ -1,13 +1,19 @@
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
-import { Button, StyleSheet, View } from "react-native";
+import { Alert, Button, StyleSheet, View } from "react-native";
 
 import DisplayCard from "@/components/display-card";
-import SavedMedicines from "@/components/saved-medicines";
-import { loadSaved } from "@/lib/saved-medicines";
+import SavedMedicinesList from "@/components/saved-medicines";
+import {
+  remindersSupported,
+  requestPermission,
+  sendTestNotification,
+} from "@/lib/reminders";
+import { loadSaved, type SavedMedicines } from "@/lib/saved-medicines";
 
 export default function Index() {
-  const [saved, setSaved] = useState<Set<string>>(new Set());
+  const router = useRouter();
+  const [saved, setSaved] = useState<SavedMedicines>({});
   const [selected, setSelected] = useState<string | null>(null);
 
   const reload = useCallback(() => {
@@ -23,14 +29,34 @@ export default function Index() {
     reload();
   };
 
+  // TEMPORARY (reminders step 3): remove with sendTestNotification.
+  const handleTestNotification = async () => {
+    try {
+      if (!(await requestPermission())) {
+        Alert.alert(
+          "Notifications are off",
+          "Allow notifications for this app in your phone's settings."
+        );
+        return;
+      }
+      await sendTestNotification(10);
+      Alert.alert("Test scheduled", "A notification will arrive in 10 seconds.");
+    } catch (err) {
+      console.error(err);
+    }
+  };
+
   return (
     <View style={styles.container}>
-      <SavedMedicines names={saved} onSelect={setSelected} />
+      <SavedMedicinesList medicines={saved} onSelect={setSelected} />
       <Button
         title="Add Medicine"
         onPress={() => router.push("/add-medicine")}
       />
       <Button title="My Conflicts" onPress={() => router.push("/conflicts")} />
+      {remindersSupported && (
+        <Button title="Test Notification" onPress={handleTestNotification} />
+      )}
       <DisplayCard name={selected} onClose={handleClose} />
     </View>
   );

@@ -1,4 +1,4 @@
-import { router, useFocusEffect } from "expo-router";
+import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import {
   ActivityIndicator,
@@ -18,6 +18,7 @@ const RED = "#d32f2f";
 const AMBER = "#f9a825";
 
 export default function Conflicts() {
+  const router = useRouter();
   const [interactions, setInteractions] = useState<Interaction[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -32,11 +33,12 @@ export default function Conflicts() {
         try {
           const saved = await loadSaved();
           let data: Interaction[] = [];
-          if (saved.size > 0) {
+          const drugs = Object.keys(saved);
+          if (drugs.length > 0) {
             const res = await fetch(`${API_URL}/interactions/list`, {
               method: "POST",
               headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({ drugs: [...saved] }),
+              body: JSON.stringify({ drugs }),
             });
             const json = await res.json();
             if (!Array.isArray(json)) throw new Error(json?.error);
@@ -66,7 +68,12 @@ export default function Conflicts() {
 
   return (
     <View style={styles.container}>
-      <ScrollView style={styles.list} contentContainerStyle={styles.content}>
+      <ScrollView
+        style={styles.list}
+        contentContainerStyle={styles.content}
+        // iOS 26+ headers are transparent; keep content from sliding under them.
+        contentInsetAdjustmentBehavior="automatic"
+      >
         {loading ? (
           <ActivityIndicator />
         ) : error ? (
