@@ -1,56 +1,58 @@
-# Welcome to your Expo app 👋
+# MedicineTracker
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+The Expo app for MedicineTracker. It runs on iOS, Android, and web, and talks to the API in `../MedicineTracker-Backend`.
 
-## Get started
+## Requirements
 
-1. Install dependencies
+- Node.js 22.13 or later
+- The backend running (see its README)
+- To run on a phone: the latest Expo Go, on the same Wi-Fi as your computer
 
-   ```bash
-   npm install
-   ```
+## Run
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
-```bash
-npm run reset-project
+```sh
+npm install
+npx expo start         # press a (Android), i (iOS), or w (web), or scan the QR code in Expo Go
+npx expo start --clear # after upgrading packages
+npx tsc --noEmit       # typecheck
 ```
 
-This command will move the starter code to the **app-example** directory and create a blank **app** directory where you can start developing.
+If the QR code won't connect, try `npx expo start --tunnel`. Tunnel mode can't reach the backend, though, so set `EXPO_PUBLIC_API_URL` when using it.
 
-### Other setup steps
+## Connecting to the backend
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
+`src/lib/api.ts` picks the backend address in this order:
 
-## Learn more
+1. `EXPO_PUBLIC_API_URL`, if set in `.env.local` (e.g. a deployed backend)
+2. The computer running the Expo dev server, on port 3000
+3. `10.0.2.2:3000` on the Android emulator, otherwise `localhost:3000`
 
-To learn more about developing your project with Expo, look at the following resources:
+The chosen address is logged as `API_URL:` when the app starts.
 
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
+## Screens
 
-## Join the community
+- **Home**: saved medicines with their reminders. Tap one to change its reminders or delete it.
+- **Add Medicine**: search, pick a medicine, choose its reminders, and add it. Shows a warning first if it interacts with a saved medicine, food, or supplement.
+- **My Conflicts**: every interaction in your saved list.
 
-Join our community of developers creating universal apps.
+## Reminders
 
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+Reminders can be once a day, twice a day, or once a week. Saving them asks for notification permission, and nothing is saved if permission is refused or scheduling fails.
+
+- **iOS and Android** use `expo-notifications`, so reminders arrive even when the app is closed.
+- **Web** uses browser notifications in `src/lib/reminders.web.ts`. They only fire while the tab is open, and fall back to an alert if notifications are blocked.
+
+The **Test Notification** button on the home page is only for testing and should be removed in the final version, along with `sendTestNotification`.
+
+## Storage
+
+Saved medicines are kept on the device with AsyncStorage, as a dictionary keyed by medicine name. Each entry holds its reminder frequency, times, weekday, and scheduled notification ids. Nothing is synced between devices.
+
+## Layout
+
+```
+src/
+  app/          Screens (Expo Router)
+  components/   Cards, the saved list, and reminder settings
+  lib/          Storage, reminders, API address, and shared helpers
+```

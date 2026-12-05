@@ -12,13 +12,14 @@ Search for a medicine by its brand or generic name, save it to your list, and Me
 - **Interaction checks** when you add a medicine, flagging conflicts with your saved list before you save
 - **Conflicts page** listing every interacting pair in your list, with severity, mechanism, clinical effect, safer alternatives, and management advice
 - **Drug-class matching**: an interaction recorded for a class (e.g., ACE inhibitors, beta-blockers, proton pump inhibitors) applies to every drug in it
-- **Dose reminders** with local notifications, daily, twice daily, every other day, or weekly
+- **Saved list** showing each medicine and its reminder schedule at a glance
+- **Dose reminders** once a day, twice a day, or once a week, set when you add a medicine or by tapping it in your saved list
 - Runs on **iOS, Android, and web** from one codebase
 ## Tech Stack
  
 | Layer    | Technologies                                                    |
 | -------- | --------------------------------------------------------------- |
-| Mobile   | React Native, Expo (Expo Router, expo-notifications), TypeScript |
+| Mobile   | React Native, Expo SDK 58 (Expo Router, expo-notifications, Expo UI), TypeScript |
 | Backend  | Node.js, Express, TypeScript                                    |
 | Data     | MongoDB (medicine catalog), Neo4j (interaction graph)           |
 | Pipeline | Python, Pandas, Neo4j and MongoDB drivers                       |
@@ -48,6 +49,10 @@ A single Cypher query follows `IS_A` paths in both directions, so an interaction
 | POST   | `/interactions/check`    | Interactions between one `drug` and a list of `drugs`, plus food/supplement warnings |
 | POST   | `/interactions/list`     | Every interacting pair within `drugs` (once each), plus food/supplement warnings |
  
+## Reminders
+
+On iOS and Android, reminders are scheduled with the phone's own notifications, so they arrive even when the app is closed. The web version uses browser notifications instead, which only fire while the tab is open.
+
 ## Project Structure
  
 ```
@@ -58,7 +63,7 @@ datasets/                   Source data and Python scripts that build both datab
  
 ## Running Locally
  
-**Requirements:** Node.js, Python 3, MongoDB, and Neo4j running locally.
+**Requirements:** Node.js 22.13 or later, Python 3, MongoDB, and Neo4j running locally.
  
 **1. Build the databases**
  
@@ -92,6 +97,8 @@ npm install
 npx expo start                # press i (iOS), a (Android), or w (web)
 ```
  
+To run on your phone, install the latest Expo Go and scan the QR code. Your phone and computer need to be on the same Wi-Fi network, and port 3000 must be allowed through your computer's firewall.
+
 The app finds the backend automatically on your local network. To point it at a deployed backend, set `EXPO_PUBLIC_API_URL` in `MedicineTracker/.env.local`.
  
 ## Disclaimer
