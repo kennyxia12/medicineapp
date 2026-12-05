@@ -1,21 +1,47 @@
+import { useEffect, useState } from "react";
 import { Button, Modal, StyleSheet, Text, View } from "react-native";
 
-import { loadSaved, writeSaved } from "@/lib/saved-medicines";
+import ReminderSettings, {
+  type ReminderDraft,
+} from "@/components/reminder-settings";
+import {
+  alertSaveFailed,
+  deleteMedicine,
+  saveMedicineReminders,
+} from "@/lib/medicine-reminders";
+import type { Medicine } from "@/lib/saved-medicines";
 
 type Props = {
   name: string | null;
+  medicine: Medicine | null;
   onClose: () => void;
 };
 
-// Overlay card shown over the whole screen while `name` is set.
-export default function DisplayCard({ name, onClose }: Props) {
-  // Deletes straight from storage; the parent reloads the list in onClose.
+function toDraft(medicine: Medicine | null): ReminderDraft {
+  return {
+    frequency: medicine?.frequency ?? null,
+    times: medicine?.times ?? [],
+    weekday: medicine?.weekday,
+  };
+}
+
+export default function DisplayCard({ name, medicine, onClose }: Props) {
+  const [draft, setDraft] = useState<ReminderDraft>(toDraft(medicine));
+  useEffect(() => {
+    setDraft(toDraft(medicine));
+  }, [name, medicine]);
+
+  const handleSave = async () => {
+    if (name === null) return;
+    const result = await saveMedicineReminders(name, draft);
+    if (result === "saved") onClose();
+    else alertSaveFailed(result);
+  };
+
   const handleDelete = async () => {
     if (name === null) return;
     try {
-      const saved = await loadSaved();
-      delete saved[name];
-      await writeSaved(saved);
+      await deleteMedicine(name);
     } catch (err) {
       console.error(err);
     }
@@ -32,6 +58,8 @@ export default function DisplayCard({ name, onClose }: Props) {
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <Text style={styles.name}>{name}</Text>
+          <ReminderSettings value={draft} onChange={setDraft} />
+          <Button title="Save" onPress={handleSave} />
           <Button title="Delete" color="#d32f2f" onPress={handleDelete} />
           <Button title="Close" onPress={onClose} />
         </View>

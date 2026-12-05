@@ -13,9 +13,7 @@ type Props = {
 const RED = "#d32f2f";
 const AMBER = "#f9a825";
 
-// Overlay card shown over the whole screen while `name` is set.
-// `listed` results conflict with a saved medicine; the rest are foods or
-// supplements that interact with the new medicine and get a lighter warning.
+// listed: conflicts with a saved medicine. Otherwise a food or supplement.
 export default function Warning({
   name,
   interactions,

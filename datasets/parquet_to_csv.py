@@ -1,5 +1,4 @@
-"""Convert parquet files to CSV.
-"""
+"""Convert parquet files to CSV."""
 
 import argparse
 from pathlib import Path

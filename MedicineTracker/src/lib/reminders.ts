@@ -3,17 +3,14 @@ import { Platform } from "react-native";
 
 import type { Medicine } from "@/lib/saved-medicines";
 
-// Web has its own version in reminders.web.ts that does nothing.
 export const remindersSupported: boolean = true;
 
 const CHANNEL_ID = "reminders";
-// Set once our channel exists. If creating it fails, notifications fall back to
-// the default channel instead of targeting a missing one (Android drops those).
+// Unset if the channel couldn't be created, so the default channel is used.
 let channelId: string | undefined;
 
-// Call once at app start.
 export async function setupNotifications() {
-  // Without a handler, notifications are hidden while the app is open.
+  // Otherwise notifications are hidden while the app is open.
   Notifications.setNotificationHandler({
     handleNotification: async () => ({
       shouldShowBanner: true,
@@ -23,7 +20,7 @@ export async function setupNotifications() {
     }),
   });
 
-  // Android 13+ won't show the permission prompt until a channel exists.
+  // Android 13+ won't prompt for permission until a channel exists.
   if (Platform.OS === "android") {
     try {
       await Notifications.setNotificationChannelAsync(CHANNEL_ID, {
@@ -37,7 +34,6 @@ export async function setupNotifications() {
   }
 }
 
-// Returns whether notifications are allowed, asking the user if they haven't decided yet.
 export async function requestPermission(): Promise<boolean> {
   const current = await Notifications.getPermissionsAsync();
   if (isAllowed(current)) return true;
@@ -46,14 +42,13 @@ export async function requestPermission(): Promise<boolean> {
 }
 
 function isAllowed(status: Notifications.NotificationPermissionsStatus) {
-  // iOS reports provisional (quiet) permission separately from `granted`.
+  // iOS reports provisional permission separately.
   return (
     status.granted ||
     status.ios?.status === Notifications.IosAuthorizationStatus.PROVISIONAL
   );
 }
 
-// Schedules one repeating notification per dose time and returns their ids.
 export async function scheduleReminders(
   name: string,
   medicine: Medicine
@@ -61,7 +56,7 @@ export async function scheduleReminders(
   const { frequency, times, weekday } = medicine;
   if (frequency === null) return [];
   if (frequency === "every_other_day") {
-    // OS repeating triggers can't do every 2 days; not supported yet.
+    // OS repeating triggers can't do every 2 days.
     console.warn("Every-other-day reminders aren't supported yet");
     return [];
   }
@@ -74,8 +69,10 @@ export async function scheduleReminders(
     body: `Time to take ${name}`,
   };
 
-  return Promise.all(
-    times.map((time) => {
+  // One at a time so a failure can cancel the ones already scheduled.
+  const ids: string[] = [];
+  try {
+    for (const time of times) {
       const [hour, minute] = time.split(":").map(Number);
       const trigger: Notifications.NotificationTriggerInput =
         frequency === "once_weekly"
@@ -92,9 +89,13 @@ export async function scheduleReminders(
               hour,
               minute,
             };
-      return Notifications.scheduleNotificationAsync({ content, trigger });
-    })
-  );
+      ids.push(await Notifications.scheduleNotificationAsync({ content, trigger }));
+    }
+  } catch (err) {
+    await cancelReminders(ids).catch(console.error);
+    throw err;
+  }
+  return ids;
 }
 
 export async function cancelReminders(ids: string[]) {
@@ -103,8 +104,7 @@ export async function cancelReminders(ids: string[]) {
   );
 }
 
-// TEMPORARY (reminders step 3): fires a notification after `seconds` to check
-// notifications work on this device. Remove once real reminders are in.
+// TEMPORARY: remove after testing.
 export async function sendTestNotification(seconds = 10) {
   await Notifications.scheduleNotificationAsync({
     content: { title: "Test reminder", body: "Notifications are working" },

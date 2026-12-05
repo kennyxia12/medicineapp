@@ -1,33 +1,28 @@
-// Web version of reminders.ts. expo-notifications doesn't support web, so this
-// uses the browser Notification API plus a timer. Reminders only fire while the
-// tab is open (background tabs are fine, though timers there may run late).
+// Web version of reminders.ts. Reminders only fire while the tab is open.
 import type * as Native from "./reminders";
 import type { Medicine } from "@/lib/saved-medicines";
 
-// One repeating reminder, the web equivalent of a scheduled OS notification.
 type WebReminder = {
   name: string;
-  weekday?: number; // weekly only: 1 = Sunday ... 7 = Saturday
+  weekday?: number; // 1 = Sunday ... 7 = Saturday
   hour: number;
   minute: number;
-  lastFired?: number; // timestamp of the occurrence last shown
+  lastFired?: number;
 };
 
 const STORAGE_KEY = "webReminders";
 const CHECK_INTERVAL_MS = 30_000;
-// Background tabs can delay timers by about a minute; anything older is skipped
-// so opening the page at noon doesn't fire the 9am reminder.
+// Background tabs run timers late. Anything older is skipped.
 const LATE_WINDOW_MS = 5 * 60_000;
 
 let reminders: Record<string, WebReminder> = {};
 let started = false;
 
-// Static rendering runs this module in Node, so only touch browser APIs inside functions.
+// Static rendering runs this in Node, so no browser APIs at the top level.
 function hasNotifications() {
   return typeof window !== "undefined" && "Notification" in window;
 }
 
-// Kept in localStorage so reminders survive a reload, like OS-scheduled ones.
 function load() {
   try {
     reminders = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? "{}");
@@ -54,11 +49,10 @@ function show(title: string, body: string) {
       new Notification(title, { body });
       return;
     } catch (err) {
-      // Some browsers (e.g. Chrome on Android) only allow notifications from a service worker.
+      // Chrome on Android needs a service worker for this.
       console.error(err);
     }
   }
-  // No permission or no support: fall back to an in-page alert.
   window.alert(`${title}\n\n${body}`);
 }
 
@@ -81,7 +75,6 @@ function checkDue() {
 
 export const remindersSupported: typeof Native.remindersSupported = true;
 
-// Call once at app start.
 export const setupNotifications: typeof Native.setupNotifications =
   async () => {
     if (started || typeof window === "undefined") return;
@@ -89,14 +82,13 @@ export const setupNotifications: typeof Native.setupNotifications =
     load();
     checkDue();
     setInterval(checkDue, CHECK_INTERVAL_MS);
-    // Catch up straight away when a throttled background tab comes back.
+    // Catch up when a throttled tab comes back.
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible") checkDue();
     });
   };
 
-// Returns whether notifications are allowed, asking the user if they haven't
-// decided yet. Browsers only show the prompt in response to a click.
+// Browsers only prompt in response to a click.
 export const requestPermission: typeof Native.requestPermission = async () => {
   if (!hasNotifications()) return false;
   if (Notification.permission === "granted") return true;
@@ -104,7 +96,6 @@ export const requestPermission: typeof Native.requestPermission = async () => {
   return (await Notification.requestPermission()) === "granted";
 };
 
-// Registers one repeating reminder per dose time and returns their ids.
 export const scheduleReminders: typeof Native.scheduleReminders = async (
   name: string,
   medicine: Medicine
@@ -139,7 +130,7 @@ export const cancelReminders: typeof Native.cancelReminders = async (ids) => {
   persist();
 };
 
-// TEMPORARY (reminders step 3): fires a notification after `seconds`.
+// TEMPORARY: remove after testing.
 export const sendTestNotification: typeof Native.sendTestNotification = async (
   seconds = 10
 ) => {

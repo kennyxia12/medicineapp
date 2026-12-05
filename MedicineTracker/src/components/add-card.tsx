@@ -1,13 +1,23 @@
+import { useEffect, useState } from "react";
 import { Button, Modal, StyleSheet, Text, View } from "react-native";
+
+import ReminderSettings, {
+  noReminders,
+  type ReminderDraft,
+} from "@/components/reminder-settings";
 
 type Props = {
   name: string | null;
-  onAdd: (name: string) => void;
+  onAdd: (name: string, reminders: ReminderDraft) => void;
   onCancel: () => void;
 };
 
-// Overlay card shown over the whole screen while `name` is set.
 export default function AddCard({ name, onAdd, onCancel }: Props) {
+  const [reminders, setReminders] = useState<ReminderDraft>(noReminders());
+  useEffect(() => {
+    setReminders(noReminders());
+  }, [name]);
+
   return (
     <Modal
       visible={name !== null}
@@ -18,7 +28,8 @@ export default function AddCard({ name, onAdd, onCancel }: Props) {
       <View style={styles.backdrop}>
         <View style={styles.card}>
           <Text style={styles.name}>{name}</Text>
-          <Button title="Add" onPress={() => name && onAdd(name)} />
+          <ReminderSettings value={reminders} onChange={setReminders} />
+          <Button title="Add" onPress={() => name && onAdd(name, reminders)} />
           <Button title="Cancel" onPress={onCancel} />
         </View>
       </View>

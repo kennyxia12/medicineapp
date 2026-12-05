@@ -9,13 +9,12 @@ export type Frequency =
   | "every_other_day";
 
 export type Medicine = {
-  frequency: Frequency | null; // null until the user sets up reminders
+  frequency: Frequency | null; // null means no reminders
   times: string[]; // "HH:MM", one per dose
-  weekday?: number; // once_weekly only: 1 = Sunday ... 7 = Saturday
-  notificationIds: string[]; // scheduled notifications, so they can be cancelled
+  weekday?: number; // 1 = Sunday ... 7 = Saturday
+  notificationIds: string[];
 };
 
-// Keyed by medicine name, so names stay unique like the old Set.
 export type SavedMedicines = Record<string, Medicine>;
 
 export function newMedicine(): Medicine {
@@ -23,7 +22,7 @@ export function newMedicine(): Medicine {
 }
 
 export function isSaved(saved: SavedMedicines, name: string) {
-  // Own keys only, so names like "constructor" aren't mistaken for saved medicines.
+  // Own keys only, so "constructor" and similar don't count.
   return Object.prototype.hasOwnProperty.call(saved, name);
 }
 
@@ -31,7 +30,7 @@ export async function loadSaved(): Promise<SavedMedicines> {
   const json = await AsyncStorage.getItem(SAVED_KEY);
   if (!json) return {};
   const data = JSON.parse(json);
-  // Older versions stored a plain array of names; convert those to records.
+  // The old format was an array of names.
   if (Array.isArray(data)) {
     return Object.fromEntries(
       data.map((name: string) => [name, newMedicine()])

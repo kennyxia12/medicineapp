@@ -11,6 +11,7 @@ import {
 
 import InteractionDetails from "@/components/interaction-details";
 import { API_URL } from "@/lib/api";
+import { layout } from "@/lib/layout";
 import type { Interaction } from "@/lib/interactions";
 import { loadSaved } from "@/lib/saved-medicines";
 
@@ -23,7 +24,6 @@ export default function Conflicts() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
 
-  // Fetch fresh every time the page comes into view so it matches the current list.
   useFocusEffect(
     useCallback(() => {
       let active = true;
@@ -52,15 +52,13 @@ export default function Conflicts() {
           if (active) setLoading(false);
         }
       })();
-      // Ignore a response that arrives after the user has left the page.
+      // Ignore responses after leaving the page.
       return () => {
         active = false;
       };
     }, [])
   );
 
-  // Pairs within the list are always `listed`; the backend orders each pair
-  // alphabetically, so neither side is "the new one".
   const conflicts = interactions.filter((r) => r.listed);
   const foods = interactions.filter(
     (r) => !r.listed && r.foodOrSupplement.length > 0
@@ -70,51 +68,54 @@ export default function Conflicts() {
     <View style={styles.container}>
       <ScrollView
         style={styles.list}
-        contentContainerStyle={styles.content}
-        // iOS 26+ headers are transparent; keep content from sliding under them.
+        // Keeps content out from under the transparent iOS header.
         contentInsetAdjustmentBehavior="automatic"
       >
-        {loading ? (
-          <ActivityIndicator />
-        ) : error ? (
-          <Text style={styles.center}>Couldn't load your conflicts.</Text>
-        ) : conflicts.length === 0 && foods.length === 0 ? (
-          <Text style={styles.center}>No conflicts found.</Text>
-        ) : (
-          <>
-            {conflicts.map((r, i) => (
-              <View key={i} style={[styles.item, { borderLeftColor: RED }]}>
-                <Text style={styles.name}>
-                  {r.drug} conflicts with {r.interactsWith}
-                </Text>
-                <Text style={[styles.severity, { color: RED }]}>
-                  Severity: {r.severity}
-                </Text>
-                <InteractionDetails r={r} />
-              </View>
-            ))}
-            {foods.length > 0 && (
-              <View style={styles.foodSection}>
-                <Text style={styles.foodTitle}>Be careful</Text>
-                <Text style={styles.center}>
-                  These foods or supplements can interact with your medicines.
-                </Text>
-                {foods.map((r, i) => (
-                  <View key={i} style={styles.foodItem}>
-                    <Text style={styles.foodName}>
-                      {r.drug} with {r.interactsWith} (
-                      {r.foodOrSupplement.join(", ")})
-                    </Text>
-                    <Text style={styles.severity}>Severity: {r.severity}</Text>
-                    <InteractionDetails r={r} />
-                  </View>
-                ))}
-              </View>
-            )}
-          </>
-        )}
+        <View style={[layout.content, styles.content]}>
+          {loading ? (
+            <ActivityIndicator />
+          ) : error ? (
+            <Text style={styles.center}>Couldn't load your conflicts.</Text>
+          ) : conflicts.length === 0 && foods.length === 0 ? (
+            <Text style={styles.center}>No conflicts found.</Text>
+          ) : (
+            <>
+              {conflicts.map((r, i) => (
+                <View key={i} style={[styles.item, { borderLeftColor: RED }]}>
+                  <Text style={styles.name}>
+                    {r.drug} conflicts with {r.interactsWith}
+                  </Text>
+                  <Text style={[styles.severity, { color: RED }]}>
+                    Severity: {r.severity}
+                  </Text>
+                  <InteractionDetails r={r} />
+                </View>
+              ))}
+              {foods.length > 0 && (
+                <View style={styles.foodSection}>
+                  <Text style={styles.foodTitle}>Be careful</Text>
+                  <Text style={styles.center}>
+                    These foods or supplements can interact with your medicines.
+                  </Text>
+                  {foods.map((r, i) => (
+                    <View key={i} style={styles.foodItem}>
+                      <Text style={styles.foodName}>
+                        {r.drug} with {r.interactsWith} (
+                        {r.foodOrSupplement.join(", ")})
+                      </Text>
+                      <Text style={styles.severity}>Severity: {r.severity}</Text>
+                      <InteractionDetails r={r} />
+                    </View>
+                  ))}
+                </View>
+              )}
+            </>
+          )}
+        </View>
       </ScrollView>
-      <Button title="Back to Home" onPress={() => router.dismissTo("/")} />
+      <View style={layout.controls}>
+        <Button title="Back to Home" onPress={() => router.dismissTo("/")} />
+      </View>
     </View>
   );
 }

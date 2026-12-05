@@ -1,4 +1,4 @@
-// Matches the Interaction type returned by the backend's /interactions routes.
+// Matches the backend's Interaction type.
 export type Interaction = {
   drug: string;
   interactsWith: string;

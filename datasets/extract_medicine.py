@@ -1,7 +1,4 @@
-"""Extract name, synonyms, and withdrawn columns from the small molecule parquet into medicine.csv.
-
-Synonyms are written as a single "; "-separated string.
-"""
+"""Extract name, synonyms, and withdrawn from the parquet into medicine.csv."""
 
 from pathlib import Path
 

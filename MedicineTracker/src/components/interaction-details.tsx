@@ -2,7 +2,6 @@ import { StyleSheet, Text } from "react-native";
 
 import type { Interaction } from "@/lib/interactions";
 
-// Clinical effect and safer alternative, each hidden when the backend has no value.
 export default function InteractionDetails({ r }: { r: Interaction }) {
   return (
     <>

@@ -4,12 +4,10 @@ import { medicines } from '../db.js';
 
 const router = Router();
 
-// Escape regex special characters so user input is matched literally.
 function escapeRegex(text: string) {
   return text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 }
 
-// GET /medicines/search?q=pra -> medicines whose lowercased name or synonyms contain "pra"
 router.get('/search', async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q.trim().toLowerCase() : '';
   if (!q) {

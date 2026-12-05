@@ -1,9 +1,4 @@
-"""Load drug-drug interactions from DDI 2.0.json into a local Neo4j graph.
-
-Graph shape:
-    (:Drug {name})-[:INTERACTS_WITH {severity, ...}]->(:Drug {name})
-
-"""
+"""Load DDI 2.0.json into Neo4j."""
 
 import json
 from pathlib import Path

@@ -4,14 +4,13 @@ import { Platform } from "react-native";
 const API_PORT = 3000;
 
 function getApiUrl() {
-  // Explicit override (e.g. a deployed backend): set EXPO_PUBLIC_API_URL in .env.local.
+  // Override, e.g. for a deployed backend.
   if (process.env.EXPO_PUBLIC_API_URL) return process.env.EXPO_PUBLIC_API_URL;
 
-  // In development the device has already reached the Expo dev server on this
-  // computer, and the backend runs on the same computer, so reuse that host.
+  // The backend runs on the same computer as the Expo dev server.
   const host = Constants.expoConfig?.hostUri?.split(":")[0];
   if (host?.endsWith(".exp.direct")) {
-    // Tunnel mode only forwards the Expo server, not the backend.
+    // Tunnel mode doesn't forward the backend.
     console.warn(
       "Tunnel mode can't reach the backend; set EXPO_PUBLIC_API_URL or use LAN mode"
     );
@@ -19,7 +18,7 @@ function getApiUrl() {
     return `http://${host}:${API_PORT}`;
   }
 
-  // The Android emulator reaches the host computer through 10.0.2.2.
+  // The Android emulator's address for this computer.
   if (Platform.OS === "android") return `http://10.0.2.2:${API_PORT}`;
   return `http://localhost:${API_PORT}`;
 }
