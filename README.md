@@ -2,7 +2,7 @@
  
 A cross-platform medication tracker that checks your medicines for dangerous interactions and reminds you when to take them.
  
-Search for a medicine by its brand or generic name, save it to your list, and MedicineTracker warns you if it interacts with anything else you take, including common foods and supplements like grapefruit juice, alcohol, and ginkgo biloba. Each warning explains the severity, why it happens, and what to do about it.
+Search for a medicine by its brand or generic name, save it to your list, and MedicineTracker warns you if it interacts with anything else you take, including common foods and supplements like grapefruit juice, alcohol, and ginkgo biloba. Each warning shows the severity, the clinical effect, and a safer alternative where one is available.
  
 > Screenshots coming soon.
  
@@ -10,7 +10,7 @@ Search for a medicine by its brand or generic name, save it to your list, and Me
  
 - **Medicine search** across 2,800+ drugs, matching brand names and synonyms (searching "Lantus" finds insulin)
 - **Interaction checks** when you add a medicine, flagging conflicts with your saved list before you save
-- **Conflicts page** listing every interacting pair in your list, with severity, mechanism, clinical effect, safer alternatives, and management advice
+- **Conflicts page** listing every interacting pair in your list, with severity, clinical effect, and safer alternatives
 - **Drug-class matching**: an interaction recorded for a class (e.g., ACE inhibitors, beta-blockers, proton pump inhibitors) applies to every drug in it
 - **Saved list** showing each medicine and its reminder schedule at a glance
 - **Dose reminders** once a day, twice a day, or once a week, set when you add a medicine or by tapping it in your saved list
