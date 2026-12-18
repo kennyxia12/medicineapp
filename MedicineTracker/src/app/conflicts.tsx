@@ -10,13 +10,13 @@ import {
 } from "react-native";
 
 import InteractionDetails from "@/components/interaction-details";
+import WarningBox from "@/components/warning-box";
 import { API_URL } from "@/lib/api";
 import { layout } from "@/lib/layout";
 import type { Interaction } from "@/lib/interactions";
 import { loadSaved } from "@/lib/saved-medicines";
 
 const RED = "#d32f2f";
-const AMBER = "#f9a825";
 
 export default function Conflicts() {
   const router = useRouter();
@@ -81,7 +81,7 @@ export default function Conflicts() {
           ) : (
             <>
               {conflicts.map((r, i) => (
-                <View key={i} style={[styles.item, { borderLeftColor: RED }]}>
+                <WarningBox key={i} title="Drug conflict" variant="conflict">
                   <Text style={styles.name}>
                     {r.drug} conflicts with {r.interactsWith}
                   </Text>
@@ -89,11 +89,10 @@ export default function Conflicts() {
                     Severity: {r.severity}
                   </Text>
                   <InteractionDetails r={r} />
-                </View>
+                </WarningBox>
               ))}
               {foods.length > 0 && (
-                <View style={styles.foodSection}>
-                  <Text style={styles.foodTitle}>Be careful</Text>
+                <WarningBox title="Be careful" variant="food" gap={12}>
                   <Text style={styles.center}>
                     These foods or supplements can interact with your medicines.
                   </Text>
@@ -107,7 +106,7 @@ export default function Conflicts() {
                       <InteractionDetails r={r} />
                     </View>
                   ))}
-                </View>
+                </WarningBox>
               )}
             </>
           )}
@@ -135,32 +134,12 @@ const styles = StyleSheet.create({
   center: {
     textAlign: "center",
   },
-  item: {
-    gap: 6,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "#fff",
-    borderLeftWidth: 4,
-  },
   name: {
     fontSize: 16,
     fontWeight: "600",
   },
   severity: {
     fontWeight: "600",
-  },
-  foodSection: {
-    gap: 12,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "#fff8e1",
-    borderLeftWidth: 4,
-    borderLeftColor: AMBER,
-  },
-  foodTitle: {
-    fontSize: 16,
-    fontWeight: "600",
-    textAlign: "center",
   },
   foodItem: {
     gap: 6,

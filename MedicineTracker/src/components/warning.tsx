@@ -1,6 +1,7 @@
 import { Button, Modal, ScrollView, StyleSheet, Text, View } from "react-native";
 
 import InteractionDetails from "@/components/interaction-details";
+import WarningBox from "@/components/warning-box";
 import type { Interaction } from "@/lib/interactions";
 
 type Props = {
@@ -11,7 +12,6 @@ type Props = {
 };
 
 const RED = "#d32f2f";
-const AMBER = "#f9a825";
 
 // listed: conflicts with a saved medicine. Otherwise a food or supplement.
 export default function Warning({
@@ -34,12 +34,10 @@ export default function Warning({
       onRequestClose={onCancel}
     >
       <View style={styles.backdrop}>
-        <View
-          style={[styles.card, { borderTopColor: hasConflicts ? RED : AMBER }]}
-        >
+        <View style={styles.card}>
           <ScrollView contentContainerStyle={styles.content}>
             {conflicts.map((r, i) => (
-              <View key={i} style={styles.interaction}>
+              <WarningBox key={i} title="Drug conflict" variant="conflict">
                 <Text style={styles.name}>{name}</Text>
                 <Text style={styles.center}>
                   conflicts with a medicine you are already taking
@@ -49,11 +47,10 @@ export default function Warning({
                   Severity: {r.severity}
                 </Text>
                 <InteractionDetails r={r} />
-              </View>
+              </WarningBox>
             ))}
             {foods.length > 0 && (
-              <View style={styles.foodSection}>
-                <Text style={styles.foodTitle}>Be careful</Text>
+              <WarningBox title="Be careful" variant="food" gap={12}>
                 <Text style={styles.center}>
                   {name} can interact with these foods or supplements. Take
                   care when having them while on this medicine.
@@ -67,7 +64,7 @@ export default function Warning({
                     <InteractionDetails r={r} />
                   </View>
                 ))}
-              </View>
+              </WarningBox>
             )}
           </ScrollView>
           <Button
@@ -98,7 +95,6 @@ const styles = StyleSheet.create({
     padding: 20,
     borderRadius: 10,
     backgroundColor: "#fff",
-    borderTopWidth: 6,
   },
   content: {
     gap: 20,
@@ -115,19 +111,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
   },
   severity: {
-    fontWeight: "600",
-    textAlign: "center",
-  },
-  foodSection: {
-    gap: 12,
-    padding: 12,
-    borderRadius: 8,
-    backgroundColor: "#fff8e1",
-    borderLeftWidth: 4,
-    borderLeftColor: AMBER,
-  },
-  foodTitle: {
-    fontSize: 16,
     fontWeight: "600",
     textAlign: "center",
   },
